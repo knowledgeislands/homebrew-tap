@@ -11,6 +11,7 @@ backpacks = [
 ]
 
 [skills.ki-repo]
+maturity = "settled"
 repo_type = "project"
 primary_shape = "ki-repo-homebrew-tap"
 repository = "https://github.com/knowledgeislands/homebrew-tap"
