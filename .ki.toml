@@ -70,3 +70,4 @@ auto_memory = "disabled"
 adapter = "roadmap"
 
 [skills.ki-work-roadmap]
+project_required = true
