@@ -17,6 +17,22 @@ After a formula-changing push to `main` passes governance, CI extracts the exact
 
 Configure the `KI_TOOLS_RELEASE_BOT_APP_ID` repository variable and `KI_TOOLS_RELEASE_BOT_PRIVATE_KEY` Actions secret for the shared GitHub App. Install the app only on this tap, which proposes formula pull requests through it, and on listed consumers with Contents write permission for repository dispatch; grant additional permissions only when a consumer's own response requires them, such as Pull requests write for KI Website. Adding a consumer therefore requires both a reviewed registry change and a compatible receiver in that repository; CI never discovers recipients from organization membership. To retry a transient delivery failure without changing a formula, manually run the CI workflow with the exact formula name, such as `ki`. The [release App operations guide](docs/guides/maintainer/release-app-operations.md) covers credential checks, consumer onboarding and removal, replay, failure diagnosis and key-exposure response.
 
+## Formula pull requests
+
+Tool CI stays dispatch-only and the ruleset is unchanged (decided 6 December 2026). For each formula pull request:
+
+1. Dispatch the `CI` workflow, which holds the "KI governance" and "Homebrew formula gates" jobs, on the pull request's head branch: `gh workflow run CI -R knowledgeislands/homebrew-tap --ref <branch> -f formula=<formula>`. If the branch trails `main`, update it from `main` first.
+
+2. Watch the run to the end.
+
+3. If both jobs pass, read the diff and check it bumps only the expected formula, then merge with `gh pr merge <n> --squash -R knowledgeislands/homebrew-tap`. The owner's admin account bypasses the ruleset; use `--admin` if the plain merge is refused for required checks.
+
+4. If either job fails, do not merge: find the cause, fix it on the branch if the fix is clear and run again, otherwise report it.
+
+5. Where one pull request supersedes another, such as two version bumps, close the stale one only if it is clearly superseded, and say so.
+
+6. After the merge, run `brew update && brew upgrade <formula>`, then check the version at `$(brew --prefix)/bin/<formula>` as well as on `PATH`, since `~/.local/bin` may hold a local runner.
+
 ## Verification
 
 ```sh
