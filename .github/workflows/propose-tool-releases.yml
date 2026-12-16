@@ -1,6 +1,10 @@
 name: Propose tool releases
 
 on:
+  repository_dispatch:
+    types: [tool-release-published]
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
