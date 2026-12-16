@@ -36,8 +36,8 @@ Tool CI stays dispatch-only and the ruleset is unchanged (decided 6 December 202
 ## Verification
 
 ```sh
-ruby test/tool_release_events_test.rb
-ruby test/propose_tool_release_test.rb
+ruby test/tool-release-events-test.rb
+ruby test/propose-tool-release-test.rb
 ruby -c scripts/tool-release-events.rb
 ruby -c scripts/propose-tool-release.rb
 ki repo audit --repo .

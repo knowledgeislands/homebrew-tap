@@ -46,7 +46,7 @@ jobs:
           echo "repository is not a tapped formula source: $SOURCE_REPOSITORY" >&2
           exit 1
       - name: Test release proposal
-        run: ruby test/propose_tool_release_test.rb
+        run: ruby test/propose-tool-release-test.rb
       - name: Propose immutable release updates
         env:
           GH_TOKEN: ${{ steps.release-bot.outputs.token }}
