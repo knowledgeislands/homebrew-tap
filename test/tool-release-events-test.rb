@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
 require "minitest/autorun"
 require "tmpdir"
 require_relative "../scripts/tool-release-events"
@@ -16,10 +15,6 @@ class ToolReleaseEventsTest < Minitest::Test
 
   def with_formula(source, &block)
     with_file("ki.rb", source, &block)
-  end
-
-  def with_registry(value, &block)
-    with_file("consumers.json", JSON.generate(value), &block)
   end
 
   def test_extracts_one_release_from_multi_platform_urls
@@ -77,67 +72,6 @@ class ToolReleaseEventsTest < Minitest::Test
     RUBY
       error = assert_raises(RuntimeError) { ToolReleaseEvents.from_formula(path) }
       assert_includes error.message, "release urls disagree"
-    end
-  end
-
-  def test_loads_sorted_unique_consumers
-    with_registry("consumers" => ["knowledgeislands/ki-website", "knowledgeislands/tool-catalogue"]) do |path|
-      assert_equal(
-        ["knowledgeislands/ki-website", "knowledgeislands/tool-catalogue"],
-        ToolReleaseEvents.consumers_from(path)
-      )
-    end
-  end
-
-  def test_rejects_unknown_registry_properties
-    with_registry("consumers" => ["knowledgeislands/ki-website"], "enabled" => true) do |path|
-      error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-      assert_includes error.message, "only a consumers array"
-    end
-  end
-
-  def test_rejects_empty_consumers
-    with_registry("consumers" => []) do |path|
-      error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-      assert_includes error.message, "non-empty array"
-    end
-  end
-
-  def test_rejects_unsorted_or_duplicate_consumers
-    with_registry("consumers" => ["knowledgeislands/zeta", "knowledgeislands/alpha"]) do |path|
-      error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-      assert_includes error.message, "unique and sorted"
-    end
-
-    with_registry("consumers" => ["knowledgeislands/ki-website", "knowledgeislands/ki-website"]) do |path|
-      error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-      assert_includes error.message, "unique and sorted"
-    end
-  end
-
-  def test_rejects_consumer_outside_knowledgeislands
-    with_registry("consumers" => ["someone/ki-website"]) do |path|
-      error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-      assert_includes error.message, "invalid consumer repository"
-    end
-  end
-
-  def test_accepts_dotted_consumer_repository
-    with_registry("consumers" => ["knowledgeislands/apps-knowledgeislands.info", "knowledgeislands/tool_catalogue"]) do |path|
-      assert_equal(
-        ["knowledgeislands/apps-knowledgeislands.info", "knowledgeislands/tool_catalogue"],
-        ToolReleaseEvents.consumers_from(path)
-      )
-    end
-  end
-
-  def test_rejects_traversal_and_empty_consumer_names
-    ["knowledgeislands/", "knowledgeislands/.", "knowledgeislands/..", "knowledgeislands/../ki-website",
-     "knowledgeislands/ki-website/dispatches", "knowledgeislands/ki website", "knowledgeislands/ki-website\n"].each do |repository|
-      with_registry("consumers" => [repository]) do |path|
-        error = assert_raises(RuntimeError) { ToolReleaseEvents.consumers_from(path) }
-        assert_includes error.message, "invalid consumer repository"
-      end
     end
   end
 end

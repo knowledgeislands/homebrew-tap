@@ -1,6 +1,6 @@
 # AGENTS.md — homebrew-tap
 
-This repository packages Knowledge Islands command-line tools for Homebrew. Tool source and product behaviour stay in each upstream `tools-*` repository; this tap owns formula metadata, release URLs, checksums, installation declarations, and the post-validation website release dispatch.
+This repository packages Knowledge Islands command-line tools for Homebrew. Tool source and product behaviour stay in each upstream `tools-*` repository; this tap owns formula metadata, release URLs, checksums and installation declarations.
 
 ## Working here
 
@@ -11,15 +11,13 @@ This repository packages Knowledge Islands command-line tools for Homebrew. Tool
 - Run the release-event test suite after changing its extractor or workflow.
 - Use `ki-authoring` for Markdown and TOML conventions, `ki-git` for shared-tree commits, and `ki-repo-homebrew-tap` for tap-specific structure.
 
-## Release dispatch
+## Formula releases
 
-After a formula-changing push to `main` passes governance, CI extracts the exact source repository and tag from every changed `tools-*` formula and dispatches a `tool-release-published` event to every repository listed in [`.github/tool-release-consumers.json`](./.github/tool-release-consumers.json). The event is verified release evidence, not release authority; each consumer owns its response and any further validation or review boundary.
-
-Configure the `KI_TOOLS_RELEASE_BOT_APP_ID` repository variable and `KI_TOOLS_RELEASE_BOT_PRIVATE_KEY` Actions secret for the shared GitHub App. Install the app only on this tap, which proposes formula pull requests through it, and on listed consumers with Contents write permission for repository dispatch; grant additional permissions only when a consumer's own response requires them, such as Pull requests write for KI Website. Adding a consumer therefore requires both a reviewed registry change and a compatible receiver in that repository; CI never discovers recipients from organization membership. To retry a transient delivery failure without changing a formula, manually run the CI workflow with the exact formula name, such as `ki`. The [release App operations guide](docs/guides/maintainer/release-app-operations.md) covers credential checks, consumer onboarding and removal, replay, failure diagnosis and key-exposure response.
+Formula updates are made locally by the owner with `gh`, through the post-release script in `tools-ki` (`scripts/post-release.ts <tool> [<tag>]`); no GitHub App, repository dispatch or scheduled workflow is involved, and this tap notifies no other repository. The script reuses `scripts/tool-release-events.rb` to read a formula's source repository and version and `scripts/propose-tool-release.rb` to write the exact update, so keep their command-line interfaces stable. The [formula releases guide](docs/guides/maintainer/formula-releases.md) covers the route and failure diagnosis.
 
 ## Formula pull requests
 
-Tool CI stays dispatch-only and the ruleset is unchanged (decided 6 December 2026). For each formula pull request:
+Tool CI stays dispatch-only and the ruleset is unchanged (decided 6 December 2026). The post-release script follows steps 1 to 3 below for the pull request it opens; follow them by hand for any other formula pull request:
 
 1. Dispatch the `CI` workflow, which holds the "KI governance" and "Homebrew formula gates" jobs, on the pull request's head branch: `gh workflow run CI -R knowledgeislands/homebrew-tap --ref <branch> -f formula=<formula>`. If the branch trails `main`, update it from `main` first.
 

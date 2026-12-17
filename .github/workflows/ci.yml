@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       formula:
-        description: Formula name to re-dispatch to release consumers after a transient failure
+        description: Formula name to verify on the dispatched branch, such as ki
         required: true
         type: string
 
@@ -19,8 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       # The audit's Markdown gate runs rumdl through bunx.
       - uses: oven-sh/setup-bun@v2
-      # The released ki tag lives in .github/ki-version so that the
-      # update-ki-pin.yml receiver can propose its bump.
+      # The released ki tag lives in .github/ki-version, which the local
+      # post-release script in tools-ki moves after each release.
       - name: Read released KI pin
         run: |
           set -euo pipefail
@@ -66,7 +66,7 @@ jobs:
           printf '%s\n' "$KI_CLI_INSTALL_DIR" >> "$GITHUB_PATH"
       - name: Audit
         run: ki repo audit --repo .
-      - name: Test tool release event extraction and consumers
+      - name: Test tool release event extraction
         run: ruby test/tool-release-events-test.rb
       - name: Test tool release proposal
         run: ruby test/propose-tool-release-test.rb
@@ -143,82 +143,3 @@ jobs:
             brew install --build-from-source "knowledgeislands/tap/$name"
             brew test "knowledgeislands/tap/$name"
           done
-
-  notify-consumers:
-    name: Notify release consumers
-    needs: [governance, formula-gates]
-    if: >-
-      !cancelled() && needs.governance.result == 'success' &&
-      (needs.formula-gates.result == 'success' || needs.formula-gates.result == 'skipped') &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Select formula releases
-        id: releases
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-          CURRENT_SHA: ${{ github.sha }}
-          RETRY_FORMULA: ${{ inputs.formula }}
-        run: |
-          set -euo pipefail
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            test "$RETRY_FORMULA" = "${RETRY_FORMULA##*/}"
-            test "$RETRY_FORMULA" = "${RETRY_FORMULA%.rb}"
-            formulas="Formula/$RETRY_FORMULA.rb"
-            test -f "$formulas"
-          elif [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
-            formulas=$(git diff-tree --no-commit-id --name-only -r "$CURRENT_SHA" -- 'Formula/*.rb')
-          else
-            formulas=$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA" -- 'Formula/*.rb')
-          fi
-
-          : > "$RUNNER_TEMP/formula-releases"
-          if [[ -n "$formulas" ]]; then
-            while IFS= read -r formula; do
-              ruby scripts/tool-release-events.rb release "$formula" >> "$RUNNER_TEMP/formula-releases"
-            done <<< "$formulas"
-          fi
-
-          if [[ -s "$RUNNER_TEMP/formula-releases" ]]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "No tool formula release changes to notify." >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Resolve release consumers
-        if: steps.releases.outputs.found == 'true'
-        id: consumers
-        run: |
-          set -euo pipefail
-          ruby scripts/tool-release-events.rb consumers .github/tool-release-consumers.json > "$RUNNER_TEMP/release-consumers"
-          repositories=$(sed 's#^knowledgeislands/##' "$RUNNER_TEMP/release-consumers" | paste -sd, -)
-          echo "repositories=$repositories" >> "$GITHUB_OUTPUT"
-      - name: Create tools release bot token
-        if: steps.releases.outputs.found == 'true'
-        id: release-bot
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ vars.KI_TOOLS_RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.KI_TOOLS_RELEASE_BOT_PRIVATE_KEY }}
-          owner: knowledgeislands
-          repositories: ${{ steps.consumers.outputs.repositories }}
-      - name: Dispatch verified tool releases
-        if: steps.releases.outputs.found == 'true'
-        env:
-          GH_TOKEN: ${{ steps.release-bot.outputs.token }}
-          TAP_COMMIT: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          while IFS= read -r release; do
-            payload=$(jq -cn --argjson release "$release" --arg tap_commit "$TAP_COMMIT" '{event_type: "tool-release-published", client_payload: ($release + {tap_commit: $tap_commit})}')
-            while IFS= read -r consumer; do
-              gh api --method POST "repos/$consumer/dispatches" --input - <<< "$payload"
-              echo "Dispatched $(jq -r '.tool + " " + .version' <<< "$release") to $consumer" | tee -a "$GITHUB_STEP_SUMMARY"
-            done < "$RUNNER_TEMP/release-consumers"
-          done < "$RUNNER_TEMP/formula-releases"

@@ -4,4 +4,4 @@ Practical instructions for maintainers of this Homebrew tap. Formula conventions
 
 ## Maintainer
 
-- [Release App operations](maintainer/release-app-operations.md) - confirm the shared release App's credentials, onboard or remove a release consumer, retry a missed notification, diagnose a failed run, and respond to a key exposure.
+- [Formula releases](maintainer/formula-releases.md) - bring a formula to a new tool release through the local post-release script, and recover when that does not finish.
