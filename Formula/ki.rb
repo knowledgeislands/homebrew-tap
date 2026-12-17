@@ -5,20 +5,20 @@ class Ki < Formula
 
   on_arm do
     on_macos do
-      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.27.4/ki-v0.27.4-darwin-arm64.tar.gz"
-      sha256 "d465fd31206be3365bdf2261753bc9ca59f43d81ae9b46ca37e6b1a64755112d"
+      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.29.0/ki-v0.29.0-darwin-arm64.tar.gz"
+      sha256 "3d577bdb9924371669527897331ad168ea054583b121309bd00fbe7c1b02140c"
     end
   end
 
   on_intel do
     on_macos do
-      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.27.4/ki-v0.27.4-darwin-x64.tar.gz"
-      sha256 "f33b047f77f3fb23e5a736a90543f130bacefc0105b2d469e2b03941c544ba28"
+      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.29.0/ki-v0.29.0-darwin-x64.tar.gz"
+      sha256 "5d2e8ebf92dc3df7f46ca9124a937b19d82fbb1574748fac6c65fde2bd30a3e0"
     end
 
     on_linux do
-      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.27.4/ki-v0.27.4-linux-x64.tar.gz"
-      sha256 "795ae5d2a574ea1da79d8eac0b5593c230013cb7f500a262ee2640bbc5f80857"
+      url "https://github.com/knowledgeislands/tools-ki/releases/download/v0.29.0/ki-v0.29.0-linux-x64.tar.gz"
+      sha256 "976f379713966b29fc22f6196b4ea1e1bb6d61c0a83083b7c4b475014417f491"
     end
   end
 
