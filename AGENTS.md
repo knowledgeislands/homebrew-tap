@@ -17,7 +17,7 @@ Formula updates are made locally by the owner with `gh`, through the post-releas
 
 ## Formula pull requests
 
-Tool CI stays dispatch-only and the ruleset is unchanged (decided 6 December 2026). The post-release script follows steps 1 to 3 below for the pull request it opens; follow them by hand for any other formula pull request:
+Tool CI runs only on dispatch, under the existing ruleset. The post-release script follows steps 1 to 3 below for the pull request it opens; follow them by hand for any other formula pull request:
 
 1. Dispatch the `CI` workflow, which holds the "KI governance" and "Homebrew formula gates" jobs, on the pull request's head branch: `gh workflow run CI -R knowledgeislands/homebrew-tap --ref <branch> -f formula=<formula>`. If the branch trails `main`, update it from `main` first.
 
