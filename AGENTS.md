@@ -13,11 +13,11 @@ This repository packages Knowledge Islands command-line tools for Homebrew. Tool
 
 ## Formula releases
 
-Formula updates are made locally by the owner with `gh`, through the post-release script in `tools-ki` (`scripts/post-release.ts <tool> [<tag>]`); no GitHub App, repository dispatch or scheduled workflow is involved, and this tap notifies no other repository. The script reuses `scripts/tool-release-events.rb` to read a formula's source repository and version and `scripts/propose-tool-release.rb` to write the exact update, so keep their command-line interfaces stable. The [formula releases guide](docs/guides/maintainer/formula-releases.md) covers the route and failure diagnosis.
+Formula updates are made locally by the owner with `gh`, through the post-release script in `tools-ki` (`scripts/post-release.ts <tool> [<tag>]`); no GitHub App, repository dispatch, scheduled workflow or pull request is involved, and this tap notifies no other repository. The script reuses `scripts/tool-release-events.rb` to read a formula's source repository and version and `scripts/propose-tool-release.rb` to write the exact update, so keep their command-line interfaces stable. It runs the checks of the `CI` workflow on the owner's Mac against the new commits and, only if all pass, pushes them straight to `main` with the owner's admin bypass of the "Protect main" ruleset. The [formula releases guide](docs/guides/maintainer/formula-releases.md) covers the route, what the checks touch on the Mac and failure diagnosis.
 
 ## Formula pull requests
 
-Tool CI runs only on dispatch, under the existing ruleset. The post-release script follows steps 1 to 3 below for the pull request it opens; follow them by hand for any other formula pull request:
+The `CI` workflow runs only on dispatch, as a check run by hand; the post-release script does not use it. Follow these steps for a formula pull request opened by hand:
 
 1. Dispatch the `CI` workflow, which holds the "KI governance" and "Homebrew formula gates" jobs, on the pull request's head branch: `gh workflow run CI -R knowledgeislands/homebrew-tap --ref <branch> -f formula=<formula>`. If the branch trails `main`, update it from `main` first.
 
