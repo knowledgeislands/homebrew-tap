@@ -64,7 +64,7 @@ Full command documentation lives with each tool, in the source repository linked
 
 ## Contributing
 
-Formula updates follow each tool release. After a tool repository publishes an immutable release, the owner runs the post-release script in [tools-ki](https://github.com/knowledgeislands/tools-ki), which opens a pull request here with the archive URLs and SHA-256 values taken from the release artifacts, runs this tap's CI on it, and merges it once that passes. `main` requires a pull request and the `KI governance` and `Homebrew formula gates` checks - Homebrew style, strict online audit, build-from-source install, and test. Mutable releases, first-time formulae, and unexpected formula shapes remain manual.
+Formula updates follow each tool release. After a tool repository publishes an immutable release, the owner runs the post-release script in [tools-ki](https://github.com/knowledgeislands/tools-ki) on their Mac, which writes the archive URLs and SHA-256 values taken from the release artifacts, runs the quick checks, pushes the checked commit straight to `main` and then upgrades and tests the formula with Homebrew; the [formula releases guide](docs/guides/maintainer/formula-releases.md) has the detail. The `CI` workflow stays as a check run by hand on a formula pull request. Mutable releases, first-time formulae, and unexpected formula shapes remain manual.
 
 Packaging issues — a formula that fails to install, a stale version, a missing platform — belong in [this repository's issues](https://github.com/knowledgeislands/homebrew-tap/issues). Bugs and feature requests for a tool itself belong in that tool's own repository, linked from the table above.
 
